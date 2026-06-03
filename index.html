@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Timer</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #202124;
+        }
+
+        .app {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: 28px;
+        }
+
+        .timer {
+            margin: 18px 0;
+            padding: 16px;
+            background: #111827;
+            color: white;
+            font-size: 34px;
+            font-weight: bold;
+            text-align: center;
+            border-radius: 8px;
+        }
+
+        .question {
+            margin-top: 18px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        button {
+            min-height: 48px;
+            border: 0;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button.secondary {
+            background: #4b5563;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 14px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <h1>Exam Timer</h1>
+        <p>Finish 121 questions in 120 minutes. Choose only options 1 to 4.</p>
+
+        <div class="timer" id="timer">120:00</div>
+
+        <div id="examBox">
+            <div class="question" id="questionText">Question 1</div>
+
+            <div class="options">
+                <button onclick="saveAnswer(1)">1</button>
+                <button onclick="saveAnswer(2)">2</button>
+                <button onclick="saveAnswer(3)">3</button>
+                <button onclick="saveAnswer(4)">4</button>
+            </div>
+
+            <button class="secondary" style="width: 100%; margin-top: 12px;" onclick="saveAnswer(0)">
+                Invalid / Skip
+            </button>
+        </div>
+
+        <div class="result hidden" id="resultBox"></div>
+    </div>
+
+    <script>
+        const totalQuestions = 121;
+        const totalSeconds = 120 * 60;
+        const answers = [];
+
+        let currentQuestion = 0;
+        let remainingSeconds = totalSeconds;
+
+        const timer = document.getElementById("timer");
+        const questionText = document.getElementById("questionText");
+        const examBox = document.getElementById("examBox");
+        const resultBox = document.getElementById("resultBox");
+
+        function updateTimer() {
+            const minutes = Math.floor(remainingSeconds / 60);
+            const seconds = remainingSeconds % 60;
+
+            timer.textContent = `${minutes}:${String(seconds).padStart(2, "0")}`;
+
+            if (remainingSeconds <= 0) {
+                finishExam();
+                return;
+            }
+
+            remainingSeconds--;
+        }
+
+        function saveAnswer(answer) {
+            answers[currentQuestion] = answer;
+            currentQuestion++;
+
+            if (currentQuestion >= totalQuestions) {
+                finishExam();
+            } else {
+                questionText.textContent = `Question ${currentQuestion + 1}`;
+            }
+        }
+
+        function finishExam() {
+            examBox.classList.add("hidden");
+            resultBox.classList.remove("hidden");
+
+            let output = "<h2>Your Answers</h2>";
+
+            for (let i = 0; i < totalQuestions; i++) {
+                if (answers[i] >= 1 && answers[i] <= 4) {
+                    output += `<p>Question ${i + 1} answer is ${answers[i]}</p>`;
+                } else {
+                    output += `<p>Question ${i + 1} answer is Invalid input</p>`;
+                }
+            }
+
+            resultBox.innerHTML = output;
+        }
+
+        updateTimer();
+        setInterval(updateTimer, 1000);
+    </script>
+</body>
+</html>
